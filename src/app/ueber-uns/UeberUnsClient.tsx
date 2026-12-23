@@ -75,8 +75,8 @@ export default function UeberUnsClient({ blogText }: { blogText?: string }) {
                             <div className="md:col-span-2">
                                 <div className="aspect-[3/4] rounded-[0.5rem] overflow-hidden shadow-lg">
                                     <img
-                                        src="/rempe_portrait.jpeg"
-                                        alt="Daniel Rempe – Inhaber & Gründer von Sol-Energy24"
+                                        src={SITE.portraitGross}
+                                        alt="Daniel Rempe, Inhaber von Sol-Energy24, vor einem Haus mit Solarmodulen auf dem Dach"
                                         className="w-full h-full object-cover object-top"
                                     />
                                 </div>

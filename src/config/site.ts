@@ -22,7 +22,9 @@ export const SITE = {
      * Adresse der Seite, für Links in Mails, Canonical, Sitemap und robots.txt.
      */
     url: 'https://sol-energy24.de',
-    portrait: '/rempe_portrait.jpeg',
+    /** Gesicht im Quadrat für kleine Flächen, ganzes Bild (3:4) für /ueber-uns. */
+    portrait: '/daniel-rempe-kopf.jpg',
+    portraitGross: '/daniel-rempe.jpg',
 } as const;
 
 /**
