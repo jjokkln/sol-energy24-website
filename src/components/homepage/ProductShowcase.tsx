@@ -19,7 +19,7 @@ export function ProductShowcase() {
         {
             title: "Intelligente Speicher",
             description: "Modular erweiterbare Batteriesysteme für maximale Unabhängigkeit vom Netz.",
-            specs: ["5-30 kWh Kapazität", "Notstromfähig", "10 Jahre Garantie"],
+            specs: ["8 bis 24 kWh Kapazität", "Notstromfähig", "10 Jahre Garantie"],
             icon: <Battery className="w-10 h-10 md:w-12 md:h-12 text-primary mb-4 drop-shadow-lg" />,
             bgImage: "/speicher_sketch.jpeg",
             link: "/produkte/speicher"
@@ -27,7 +27,7 @@ export function ProductShowcase() {
         {
             title: "Wechselrichter",
             description: "Das Herzstück deiner Anlage. Hocheffizient und per App steuerbar.",
-            specs: ["98.6% Wirkungsgrad", "Schattenmanagement", "App-Steuerung"],
+            specs: ["rund 98 % Wirkungsgrad", "Schattenmanagement", "App-Steuerung"],
             icon: <Cpu className="w-10 h-10 md:w-12 md:h-12 text-black mb-4 drop-shadow-lg" />,
             bgImage: "/wechselrichter_sketch.jpeg",
             link: "/produkte/wechselrichter"
@@ -45,7 +45,7 @@ export function ProductShowcase() {
             description: "Heizen mit eigenem Sonnenstrom – zusammen mit deiner Photovoltaik ausgelegt.",
             specs: ["Auslegung nach Heizlast", "Förderfähig über die BEG", "Ein Termin statt drei"],
             icon: <Thermometer className="w-10 h-10 md:w-12 md:h-12 text-red-500 mb-4 drop-shadow-lg" />,
-            bgImage: "/zu_hause.jpeg",
+            bgImage: "/waermepumpe.jpg",
             link: "/leistungen/waermepumpe"
         }
     ];

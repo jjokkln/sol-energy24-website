@@ -10,6 +10,27 @@ import type { MailNachricht, Versender } from './inhalt';
 
 export type SmtpZugang = { host: string; port: number; benutzer: string; passwort: string };
 
+/**
+ * Zugang aus der Umgebung: mit `SMTP_HOST` und `SMTP_BENUTZER` ein beliebiges
+ * Postfach (`SMTP_PORT`, sonst 465), ohne beide das `standard`-Postfach. Nur
+ * eins von beiden gesetzt oder ein unlesbarer Port: `null`, statt still über
+ * das falsche Postfach zu senden.
+ */
+export function smtpZugang(
+    env: Record<string, string | undefined>,
+    standard: Omit<SmtpZugang, 'passwort'>,
+): { zugang: SmtpZugang; eigenes: boolean } | null {
+    const roh = env.SMTP_PASSWORT?.trim();
+    if (!roh) return null;
+    const host = env.SMTP_HOST?.trim();
+    const benutzer = env.SMTP_BENUTZER?.trim();
+    // Google zeigt das App-Passwort mit Leerzeichen, bei anderen Postfächern gehören sie dazu.
+    if (!host && !benutzer) return { zugang: { ...standard, passwort: roh.replace(/\s+/g, '') }, eigenes: false };
+    const port = Number(env.SMTP_PORT?.trim() || 465);
+    if (!host || !benutzer || !/^[^\s@<>]+@[^\s@<>]+$/.test(benutzer) || !Number.isInteger(port) || port < 1 || port > 65535) return null;
+    return { zugang: { host, port, benutzer, passwort: roh }, eigenes: true };
+}
+
 /** Anmeldung und bis zu 4 MB Anhang brauchen länger als ein API-Aufruf. */
 export const SMTP_ZEITLIMIT_MS = 25_000;
 
@@ -19,7 +40,9 @@ function transportFuer(z: SmtpZugang): Transport {
     return nodemailer.createTransport({
         host: z.host,
         port: z.port,
-        secure: true,
+        // 465 ist von Anfang an verschlüsselt, andere Ports (587) müssen auf TLS umschalten.
+        secure: z.port === 465,
+        requireTLS: true,
         auth: { user: z.benutzer, pass: z.passwort },
         connectionTimeout: 8000,
         greetingTimeout: 8000,

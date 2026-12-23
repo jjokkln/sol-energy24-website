@@ -6,7 +6,7 @@
 // Geprüft wird, was in der Praxis schiefgehen würde: Felder fehlen in der Mail,
 // Nutzereingaben als HTML, Zeilenumbrüche in Betreff und Antwortadresse,
 // Bestätigung an Fremde mit fremdem Text, Mailfehler und hängender Versand.
-import { smtpVersender } from '../src/lib/mail/smtp';
+import { smtpVersender, smtpZugang } from '../src/lib/mail/smtp';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -425,4 +425,17 @@ test('smtpVersender: Absender, Reply-To, Anhang als Base64 und feste Kennung; Fe
 
     const kaputt = smtpVersender({ smtp, von: 'A <chef@b.invalid>' }, { sendMail: async () => { throw new Error('535 Bad credentials'); } });
     await assert.rejects(() => kaputt({ to: ['x@y.invalid'], subject: 'S', text: 'T', html: 'T' }, 'i'), /535/);
+});
+
+test('smtpZugang: Standard-Postfach, eigenes Postfach, und nichts bei halben Angaben', () => {
+    const standard = { host: 'smtp.invalid', port: 465, benutzer: 'chef@b.invalid' };
+    assert.equal(smtpZugang({}, standard), null);
+    assert.deepEqual(smtpZugang({ SMTP_PASSWORT: 'ab cd' }, standard), { zugang: { ...standard, passwort: 'abcd' }, eigenes: false });
+    const eigen = { SMTP_PASSWORT: 'ab cd', SMTP_HOST: 'mail.invalid', SMTP_BENUTZER: 'web@c.invalid' };
+    assert.deepEqual(smtpZugang(eigen, standard), { zugang: { host: 'mail.invalid', port: 465, benutzer: 'web@c.invalid', passwort: 'ab cd' }, eigenes: true });
+    assert.equal(smtpZugang({ ...eigen, SMTP_PORT: '587' }, standard)?.zugang.port, 587);
+    assert.equal(smtpZugang({ ...eigen, SMTP_HOST: '' }, standard), null);
+    assert.equal(smtpZugang({ ...eigen, SMTP_BENUTZER: undefined }, standard), null);
+    assert.equal(smtpZugang({ ...eigen, SMTP_BENUTZER: 'web@c.invalid>\nBcc: x@y' }, standard), null);
+    assert.equal(smtpZugang({ ...eigen, SMTP_PORT: 'abc' }, standard), null);
 });

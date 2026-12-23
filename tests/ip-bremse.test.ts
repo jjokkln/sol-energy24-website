@@ -9,6 +9,13 @@ test('nimmt nur die vom eigenen Webserver angehängte Adresse', () => {
     assert.equal(anschluss('::ffff:127.0.0.1'), null);
 });
 
+test('überspringt interne Zwischenstationen des Hosters', () => {
+    assert.equal(anschluss('203.0.113.7, 10.1.2.3'), '203.0.113.7');
+    assert.equal(anschluss('8.8.8.8, 203.0.113.7, 172.20.0.4, ::ffff:10.0.0.1'), '203.0.113.7');
+    assert.equal(anschluss('10.1.2.3, 192.168.0.1, fd00::1'), null);
+    assert.equal(anschluss('172.32.0.1'), '172.32.0.1');
+});
+
 test('fasst IPv6 je /64-Netz zusammen', () => {
     assert.equal(anschluss('2001:db8:1:2:aaaa::1'), anschluss('2001:db8:1:2:bbbb:0:0:9'));
     assert.equal(anschluss('2001:db8::1'), '2001:db8:0:0');

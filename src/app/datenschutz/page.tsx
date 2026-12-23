@@ -79,7 +79,7 @@ export default function DatenschutzPage() {
                             <p>Diese Website setzt folgende Dienste ein. Jeder ist unten einzeln beschrieben:</p>
                             <ul className="list-disc pl-6 space-y-1">
                                 <li><strong>{hoster?.name ?? 'Hosting-Dienstleister'}</strong>: Hosting der Website</li>
-                                {mail && <li><strong>{mail === 'google' ? 'Google Workspace' : 'Resend'}</strong>: Versand der E-Mails zu deiner Anfrage (Benachrichtigung an uns, Bestätigung an dich)</li>}
+                                {mail && <li><strong>{{ google: 'Google Workspace', postfach: 'Mittwald und Google Workspace', resend: 'Resend' }[mail]}</strong>: Versand der E-Mails zu deiner Anfrage (Benachrichtigung an uns, Bestätigung an dich)</li>}
                                 {aufgaben && <li><strong>MeisterTask</strong>: Aufgabenverwaltung, in der wir deine Anfrage bearbeiten</li>}
                                 {chat && <li><strong>Anthropic</strong>: KI-Assistent im Chatfenster, nur wenn du ihn benutzt</li>}
                             </ul>
@@ -96,12 +96,9 @@ export default function DatenschutzPage() {
                             <p>Beim Absenden der Formulare{chat ? ' und bei Fragen an den Chat' : ''} zählt der Server, wie viele Anfragen in den letzten zehn Minuten von deinem Anschluss kamen, um Missbrauch abzuwehren. Deine IP-Adresse steht dafür nur im Arbeitsspeicher und wird nicht dauerhaft gespeichert. Rechtsgrundlage ist unser berechtigtes Interesse am Schutz vor Missbrauch (Art. 6 Abs. 1 lit. f DSGVO).</p>
                         </Abschnitt>
 
-                        <Abschnitt titel="4. Keine Datenbank auf dieser Website">
-                            {aufgaben ? (
-                                <p>Diese Website hat keine eigene Datenbank. Deine Angaben aus den Formularen gehen per E-Mail und als Aufgabe in unsere Aufgabenverwaltung an uns (siehe Abschnitt 5) und werden nur dort weiterverarbeitet und gespeichert. Auf der Website selbst bleibt nichts liegen; ein hochgeladenes Angebot wird nicht abgelegt, sondern nur an die E-Mail und an die Aufgabe angehängt.</p>
-                            ) : (
-                                <p>Diese Website hat keine eigene Datenbank. Deine Angaben aus den Formularen gehen per E-Mail an uns (siehe Abschnitt 5) und werden nur dort, in unserem E-Mail-Postfach, weiterverarbeitet und gespeichert. Auf der Website selbst bleibt nichts liegen; ein hochgeladenes Angebot wird nicht abgelegt, sondern nur an die E-Mail an uns angehängt.</p>
-                            )}
+                        <Abschnitt titel="4. Zwischenspeicher für Anfragen">
+                            <p>Diese Website hat keine Datenbank. Damit keine Anfrage verloren geht, legt unser Server deine Angaben und ein hochgeladenes Angebot beim Absenden kurz in einer geschützten Datei ab. Sobald die Anfrage bei uns angekommen ist, wird die Datei automatisch gelöscht, in der Regel nach wenigen Sekunden. Klappt die Zustellung nicht sofort, bleibt sie bis zum nächsten erfolgreichen Versuch gespeichert.</p>
+                            <p>Weiterverarbeitet werden deine Angaben {aufgaben ? 'in unserem E-Mail-Postfach und in unserer Aufgabenverwaltung' : 'in unserem E-Mail-Postfach'} (siehe Abschnitt 5). Rechtsgrundlage ist die Bearbeitung deiner Anfrage (Art. 6 Abs. 1 lit. b DSGVO) und unser berechtigtes Interesse, dass sie zuverlässig ankommt (Art. 6 Abs. 1 lit. f DSGVO).</p>
                         </Abschnitt>
 
                         <Abschnitt titel="5. Energie-Check, Gewerbe-Anfrage und Bestpreis-Angebot">
@@ -117,6 +114,11 @@ export default function DatenschutzPage() {
                                     <p>Nach dem Absenden verschickt unser Server zwei E-Mails: eine Benachrichtigung mit deinen Angaben an uns und, wenn du eine gültige E-Mail-Adresse angegeben hast, eine Bestätigung an dich. Die Bestätigung enthält nur eine Zusammenfassung deiner Auswahl. Beim Bestpreis-Formular hängt das hochgeladene Angebot an der Mail an uns.</p>
                                     {mail === 'google' ? (
                                     <p>Versendet und empfangen werden die Mails über unser Postfach bei Google Workspace. Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google verarbeitet dabei Absender, Empfänger, Betreff und Inhalt der Mails in unserem Auftrag; mit dem Anbieter gilt ein Vertrag über Auftragsverarbeitung. Dabei können Daten auch in den USA verarbeitet werden. Die Übermittlung stützt sich auf die Zertifizierung der Google LLC nach dem EU-US Data Privacy Framework und auf die Standardvertragsklauseln der EU-Kommission. Mehr: <Verweis href="https://policies.google.com/privacy?hl=de">policies.google.com/privacy</Verweis>.</p>
+                                    ) : mail === 'postfach' ? (
+                                    <>
+                                        <p>Versendet werden die Mails über unser Postfach bei der Mittwald CM Service GmbH &amp; Co. KG, Königsberger Straße 4-6, 32339 Espelkamp. Mittwald verarbeitet dabei Absender, Empfänger, Betreff und Inhalt der Mails in unserem Auftrag; mit dem Anbieter gilt ein Vertrag über Auftragsverarbeitung.</p>
+                                        <p>Deine Anfrage kommt in unserem Postfach bei Google Workspace an. Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland; auch hier gilt ein Vertrag über Auftragsverarbeitung. Dabei können Daten auch in den USA verarbeitet werden. Die Übermittlung stützt sich auf die Zertifizierung der Google LLC nach dem EU-US Data Privacy Framework und auf die Standardvertragsklauseln der EU-Kommission. Mehr: <Verweis href="https://policies.google.com/privacy?hl=de">policies.google.com/privacy</Verweis>.</p>
+                                    </>
                                     ) : (
                                     <p>Versendet werden die Mails über den Dienst Resend der Resend, Inc., USA. Resend verarbeitet dabei Absender, Empfänger, Betreff und Inhalt der Mails in unserem Auftrag; laut Anbieter findet die Verarbeitung überwiegend in den USA statt, und Protokolle zu den gesendeten Mails (einschließlich Inhalt) speichert der Anbieter für einen begrenzten Zeitraum. Mit dem Anbieter gilt ein Vertrag über Auftragsverarbeitung. Die Übermittlung in die USA stützt sich auf die Standardvertragsklauseln der EU-Kommission und auf die Zertifizierung des Anbieters nach dem EU-US Data Privacy Framework. Mehr: <Verweis href="https://resend.com/legal/privacy-policy">resend.com/legal/privacy-policy</Verweis>.</p>
                                     )}

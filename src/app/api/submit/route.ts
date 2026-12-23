@@ -45,16 +45,16 @@ export async function POST(request: Request) {
         } = parsed.data;
 
         const pruefung = eingangsUrteil(honig, bereitSeit);
-        if (pruefung.art === 'bot') {
-            // Dem Programm Erfolg vortäuschen, damit es nichts lernt. Nichts senden.
-            console.warn(`[submit] Eingang verworfen: ${pruefung.grund}`);
+        if (pruefung.art === 'bot' && !data.email && !data.phone && !data.telefon) {
+            // Ohne Kontaktdaten kann niemand antworten. Mit Kontaktdaten geht die
+            // Anfrage trotz Verdacht raus, als „Spamverdacht“ markiert.
+            console.warn(`[submit] Eingang ohne Kontaktdaten verworfen: ${pruefung.grund}`);
             return NextResponse.json({ success: true, message: 'Data received' });
         }
 
-        // Keine Datenbank: Die Mail an Sol-Energy24 ist der einzige Weg, auf dem
-        // die Anfrage ankommt. Ein stiller Fehlschlag hieße: Der Besucher sieht
-        // die Danke-Seite, im Betrieb kommt nichts an. Lieber ein sichtbarer
-        // Fehler mit Telefonnummer als ein verlorener Interessent.
+        // `meldeAnfrage` legt die Anfrage zuerst auf dem Server ab und versendet dann
+        // (src/lib/mail/melden.ts). Misslingt beides, sieht der Besucher einen Fehler
+        // mit Telefonnummer statt einer falschen Danke-Seite.
         const zugestellt = await meldeAnfrage({ lead: data, id: crypto.randomUUID(), pruefung });
         if (!zugestellt) {
             return NextResponse.json({ success: false, message: 'Zustellung fehlgeschlagen' }, { status: 502 });

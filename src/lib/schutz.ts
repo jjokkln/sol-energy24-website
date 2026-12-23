@@ -9,9 +9,8 @@ let gewarnt = false;
  * Anschluss. Gibt eine fertige Antwort zurück, wenn abgewiesen wird, sonst `null`.
  * Dazu kommen Honigfeld und Zeitfalle in `eingangs-falle.ts`.
  *
- * Die Adresse kommt aus X-Forwarded-For. Der Webserver davor muss den Header
- * setzen (README, Abschnitt nginx), und der Node-Port darf nicht von außen
- * erreichbar sein.
+ * Die Adresse kommt aus X-Forwarded-For, das der Webserver davor setzt (README,
+ * Abschnitt „Bitte prüfen“). Der Node-Port darf nicht von außen erreichbar sein.
  */
 export async function schutz(request: Request, maxBytes?: number): Promise<NextResponse | null> {
     if (maxBytes !== undefined) {

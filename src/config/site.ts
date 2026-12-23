@@ -27,12 +27,14 @@ export const SITE = {
 
 /**
  * Hoster der Website, erscheint in der Datenschutzerklärung (Art. 13 DSGVO).
- * Vor dem Livegang ausfüllen, `npm run check:livegang` erinnert daran. Mit dem
- * Hoster muss Sol-Energy24 einen Vertrag über Auftragsverarbeitung haben.
- *
- * Beispiel: { name: 'Muster Hosting GmbH', anschrift: 'Straße 1, 12345 Ort', serverstandort: 'Deutschland' }
+ * Mit dem Hoster muss Sol-Energy24 einen Vertrag über Auftragsverarbeitung haben.
+ * Bei einem Umzug hier ändern und neu bauen.
  */
-export const HOSTER: { name: string; anschrift: string; serverstandort: string } | null = null;
+export const HOSTER: { name: string; anschrift: string; serverstandort: string } | null = {
+    name: 'Mittwald CM Service GmbH & Co. KG',
+    anschrift: 'Königsberger Straße 4-6, 32339 Espelkamp',
+    serverstandort: 'Deutschland',
+};
 
 /**
  * Mails zu Anfragen (Benachrichtigung an den Kunden, Bestätigung an den

@@ -1,6 +1,7 @@
 import 'server-only';
 import { MAIL, SITE } from '@/config/site';
 import { gueltigeEmail, type Absender } from './inhalt';
+import { smtpZugang } from './smtp';
 import type { MailEinstellung } from './versand';
 
 /*
@@ -8,6 +9,8 @@ import type { MailEinstellung } from './versand';
  *
  *   SMTP_PASSWORT    App-Passwort des Google-Postfachs `MAIL.smtp.benutzer`
  *                    (src/config/site.ts). Mehr braucht es nicht.
+ *   SMTP_HOST, SMTP_BENUTZER, SMTP_PORT
+ *                    optional: ein anderes Postfach statt des Google-Postfachs
  *
  * oder Resend mit `RESEND_API_KEY` und `MAIL_ABSENDER`. Ohne einen der Wege
  * geht KEINE Mail raus und die Anfrage ist nicht zugestellt (keine Datenbank).
@@ -30,12 +33,12 @@ export function mailEinstellung(): MailEinstellung | null {
         .filter((a): a is string => a !== null);
     if (an.length === 0) return null;
 
-    const passwort = process.env.SMTP_PASSWORT?.replace(/\s+/g, '');
-    if (passwort) {
+    const smtp = smtpZugang(process.env, MAIL.smtp);
+    if (smtp) {
         return {
-            smtp: { ...MAIL.smtp, passwort },
+            smtp: smtp.zugang,
             schluessel: '',
-            von: `${SITE.firma} <${MAIL.smtp.benutzer}>`,
+            von: `${SITE.firma} <${smtp.zugang.benutzer}>`,
             an,
             antwortAn: MAIL.antwortAn,
         };
@@ -49,9 +52,11 @@ export function mailEinstellung(): MailEinstellung | null {
 }
 
 /** Welcher Dienst die Mails verschickt, für die Datenschutzerklärung. */
-export function mailAnbieter(): 'google' | 'resend' | null {
+export function mailAnbieter(): 'google' | 'postfach' | 'resend' | null {
     const e = mailEinstellung();
-    return e ? (e.smtp ? 'google' : 'resend') : null;
+    if (!e) return null;
+    if (!e.smtp) return 'resend';
+    return smtpZugang(process.env, MAIL.smtp)?.eigenes ? 'postfach' : 'google';
 }
 
 export function mailAbsender(): Absender {

@@ -7,26 +7,17 @@ import { Footer } from '@/components/layout/Footer';
 import { GEWERKE_MODUS, SITE } from '@/config/site';
 import { KiZeichen } from '@/components/shared/KiZeichen';
 
-/**
- * Gemeinsames Gerüst für die Gewerke-Seiten (Wärmepumpe, Klimatechnik).
- * Beide brauchen dasselbe: Einstieg in den Energie-Check mit dem passenden
- * `?start=`-Parameter, eine ehrliche Leistungsbeschreibung und den Bezug zur
- * Photovoltaik — dort liegt der eigentliche Grund, beides zusammen zu planen.
- * Auch Gerüst der Ortsseiten (/photovoltaik/[ort]): ohne
- * `startParameter` startet der Energie-Check mit Photovoltaik.
- */
+/** Gerüst der Ortsseiten (/photovoltaik/[ort]). Die Produktseiten nutzen `ProduktSeite`. */
 export interface GewerkSeiteProps {
     eyebrow: string;
     titel: string;
     einleitung: string;
-    startParameter?: 'waermepumpe' | 'klima';
     ctaText: string;
     punkte: { titel: string; text: string }[];
     zusammenspiel: { titel: string; text: string };
     /** `ki`: vollständig KI-erzeugt → EU-Zeichen auf dem Bild. */
     bild: { src: string; alt: string; ki?: boolean };
-    hinweis?: React.ReactNode;
-    /** Zusätzlicher Block unter dem Hinweis, z. B. Stadtteile und Nachbarorte. */
+    /** Zusätzlicher Block am Ende, z. B. Stadtteile und Nachbarorte. */
     extra?: React.ReactNode;
 }
 
@@ -37,7 +28,7 @@ const SYSTEMSATZ = {
 }[GEWERKE_MODUS];
 
 export function GewerkSeite(props: GewerkSeiteProps) {
-    const checkHref = props.startParameter ? `/konfigurator?start=${props.startParameter}` : '/konfigurator';
+    const checkHref = '/konfigurator';
     return (
         <div className="flex min-h-screen flex-col font-sans">
             <Header />
@@ -100,10 +91,6 @@ export function GewerkSeite(props: GewerkSeiteProps) {
                             <p className="mt-2 leading-relaxed text-steel">{props.zusammenspiel.text}</p>
                             <p className="mt-3 leading-relaxed text-navy">{SYSTEMSATZ}</p>
                         </div>
-
-                        {props.hinweis && (
-                            <div className="mt-6 text-sm leading-relaxed text-steel">{props.hinweis}</div>
-                        )}
 
                         {props.extra}
                     </div>

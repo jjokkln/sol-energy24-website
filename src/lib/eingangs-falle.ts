@@ -3,9 +3,9 @@
  * und ohne `server-only`: Die Formulare im Browser nutzen die Feldnamen, die
  * Routen im Server die Prüfung.
  *
- *   Honigfalle  Ein Feld, das für Menschen unsichtbar und leer bleibt. Füllt es
- *               jemand aus, war es ein Programm: Die Route antwortet mit Erfolg,
- *               speichert nichts und verschickt nichts.
+ *   Honigfalle  Ein Feld, das für Menschen unsichtbar und leer bleibt. Ist es
+ *               ausgefüllt, war es fast sicher ein Programm: Die Anfrage geht mit
+ *               dem Vermerk „Spamverdacht“ raus, ohne Bestätigung an den Absender.
  *   Zeitfalle   Zeitpunkt, zu dem das Formular im Browser bereit war. Wer
  *               schneller absendet, hat es nicht ausgefüllt.
  *
@@ -30,7 +30,7 @@ export const MINDESTDAUER_MS = 3000;
 
 export type EingangsUrteil =
     | { art: 'ok' }
-    /** Sicher ein Programm: nichts speichern, nichts senden, Erfolg vortäuschen. */
+    /** Fast sicher ein Programm: als Spamverdacht markieren, nicht bestätigen. */
     | { art: 'bot'; grund: string }
     /** Auffällig, aber vielleicht ein Mensch: speichern und melden, nicht bestätigen. */
     | { art: 'verdacht'; grund: string };

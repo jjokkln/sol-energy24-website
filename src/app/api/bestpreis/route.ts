@@ -7,9 +7,9 @@ import { schutz } from '@/lib/schutz';
 /**
  * Bestpreis-Nebenpfad: bestehendes Angebot hochladen und vergleichen lassen.
  *
- * Ohne Datenbank und ohne Storage: Die Datei hängt an der
- * Mail an Sol-Energy24 (Resend, Base64) und wird nirgends gespeichert. Hängt sie
- * nicht an, steht das in der Mail; die Anfrage selbst geht trotzdem raus.
+ * Die Datei hängt an der Mail an Sol-Energy24 und liegt nur bis zur Zustellung im
+ * Zwischenspeicher (src/lib/postausgang/). Lässt sie sich nicht lesen, steht das in
+ * der Mail; die Anfrage selbst geht trotzdem raus.
  */
 // 4 MB Datei plus Formularfelder; der Webserver muss 5 MB durchlassen (README).
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -23,11 +23,8 @@ export async function POST(request: Request) {
         const formular = await request.formData();
 
         const pruefung = eingangsUrteil(formular.get(HONIGFALLE_FELD), formular.get(ZEITFALLE_FELD));
-        if (pruefung.art === 'bot') {
-            // Dem Programm Erfolg vortäuschen, damit es nichts lernt. Nichts senden.
-            console.warn(`[bestpreis] Eingang verworfen: ${pruefung.grund}`);
-            return NextResponse.json({ success: true, dateiGespeichert: false });
-        }
+        // Bei Spamverdacht geht die Anfrage trotzdem raus, nur markiert.
+        if (pruefung.art === 'bot') console.warn(`[bestpreis] Spamverdacht: ${pruefung.grund}`);
 
         const name = String(formular.get('name') ?? '').trim();
         const email = String(formular.get('email') ?? '').trim();

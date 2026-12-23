@@ -11,15 +11,17 @@ export const MAX_JE_ANSCHLUSS = 5;
 export const MAX_OHNE_ADRESSE = 60;
 const MAX_EINTRAEGE = 10_000;
 
-const LOKAL = /^(::1|127\.|::ffff:127\.)/;
+/** Eigene Netze: Zwischenstationen des Hosters, nie der Anschluss eines Besuchers. */
+const INTERN = /^(?:::ffff:)?(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|169\.254\.)|^::1$|^f[cd][0-9a-f]{2}:|^fe80:/i;
 
 /**
- * Adresse des Besuchers: der LETZTE Eintrag in X-Forwarded-For. Ihn hängt der
- * eigene Webserver an; alles davor kann der Besucher selbst geschrieben haben.
+ * Adresse des Besuchers: von hinten der erste öffentliche Eintrag in
+ * X-Forwarded-For. Interne Zwischenstationen des Hosters werden übersprungen;
+ * alles links davon kann der Besucher selbst geschrieben haben.
  */
 export function anschluss(xForwardedFor: string | null): string | null {
-    const letzte = xForwardedFor?.split(',').pop()?.trim() ?? '';
-    if (!letzte || LOKAL.test(letzte)) return null;
+    const letzte = xForwardedFor?.split(',').map((a) => a.trim()).filter((a) => a && !INTERN.test(a)).pop();
+    if (!letzte) return null;
     // IPv6: Ein Anschluss hat ein ganzes /64-Netz, einzelne Adressen lassen sich beliebig wechseln.
     if (letzte.includes(':') && !letzte.startsWith('::ffff:')) {
         const [vorn, hinten = ''] = letzte.toLowerCase().split('::');
